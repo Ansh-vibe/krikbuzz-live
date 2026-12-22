@@ -103,7 +103,7 @@ export function answerQuestion(rawQuestion: string, ctx: AskContext): AskResult 
     const sixes = ctx.balls.filter((b) => b.batterRuns === 6).length;
     return { answer: `There have been ${fours} fours and ${sixes} sixes in this match so far.`, facts: [...facts, fours, sixes], supported: true };
   }
-  if (/\b(target|need|required|chase|win)\b/.test(q)) {
+  if (/\b(target|need|required|chase)\b/.test(q) || /\bwho (is|are) (winning|on top)\b/.test(q)) {
     if (ctx.innings === 2 && ctx.target != null) {
       const needed = Math.max(0, ctx.target - score.runs);
       const ballsLeft = Math.max(0, 120 - score.legalBalls);
