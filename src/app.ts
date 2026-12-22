@@ -202,14 +202,14 @@ export function createApp() {
       const match = await prisma.match.findUnique({ where: { id: req.params.id } });
       if (!match) return res.status(404).json({ error: 'Match not found' });
       const settled = await prisma.prediction.findMany({
-        where: { matchId: match.id, status: 'settled' },
+        where: { matchId: match.id },
         include: { user: { select: { id: true, name: true } } },
       });
       const byUser = new Map<string, { userId: string; name: string; points: number; predictions: number; correct: number }>();
       for (const p of settled) {
         const row = byUser.get(p.userId) ?? { userId: p.userId, name: p.user.name, points: 0, predictions: 0, correct: 0 };
         row.points += p.awardedPoints ?? 0;
-        row.predictions += 1;
+        if (p.status === 'settled') row.predictions += 1;
         if (p.awardedPoints === 10) row.correct += 1;
         byUser.set(p.userId, row);
       }
