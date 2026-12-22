@@ -10,7 +10,7 @@ const schema = z.object({
   FAN_EMAIL: z.string().email().default('fan@krikbuzz.live'),
   FAN_PASSWORD: z.string().min(8).default('Fan@12345'),
   GEMINI_API_KEY: z.string().optional().default(''),
-  GEMINI_MODEL: z.string().default('gemini-2.5-flash-lite'),
+  GEMINI_MODEL: z.string().default('gemini-3.5-flash-lite'),
   GROQ_API_KEY: z.string().optional().default(''),
   GROQ_MODEL: z.string().default('openai/gpt-oss-20b'),
   SIMULATOR_ENABLED: z.string().default('true'),
