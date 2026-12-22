@@ -900,9 +900,9 @@ export default function App() {
 
               <div className="this-over">
                 <h2>This over</h2>
-                {sb.thisOver.length > 0 ? (
+                {(sb.thisOver ?? []).length > 0 ? (
                   <ul className="chip-row" aria-label="Balls in the current over">
-                    {sb.thisOver.map((b) => (
+                    {(sb.thisOver ?? []).map((b) => (
                       <li key={b.seq} className={ballClass(b)} title={ballSummary(b)}>
                         {ballLabel(b)}
                       </li>
