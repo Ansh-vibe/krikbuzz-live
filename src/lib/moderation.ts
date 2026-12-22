@@ -36,7 +36,7 @@ export function lexiconBlocks(text: string): boolean {
   if (run) spacedRuns.push(run);
   for (const word of ABUSE) {
     const w = word.replace(/\s+/g, '');
-    if (tokens.includes(w)) return true;
+    if (tokens.some((t) => t === w || (w.length >= 4 && t.startsWith(w)))) return true;
     // spaced-out obfuscation: "f u c k" -> collapsed contains the word,
     // but only for longer words to avoid false positives inside normal words.
     if (w.length >= 5 && collapsed.includes(w)) return true;
