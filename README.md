@@ -121,7 +121,7 @@ Measured locally on 22 Dec 2026 (Node 24, local PostgreSQL 16):
 - `npm test` — **26 passed, 0 failed** (14 unit + 12 integration/WebSocket/contract, isolated test DB).
 - `npm run build` — passes (Prisma generate + `tsc` server + Vite client); `npm run typecheck` passes for server and client.
 - `BASE_URL=http://localhost:3100 node scripts/smoke.mjs` against the production build — **10/10 checks passed** (health, matches, snapshot, balls?since, signup, login, prediction 401, simulate-as-fan 403, ask, WS replay ordered).
-- `BASE_URL=http://localhost:3100 CLIENTS=50 node scripts/loadtest.mjs` — **50/50 clients received the next ball**; latency receipt−createdAt min 16ms, p50 17ms, p95 18ms, max 18ms; receipt spread across clients 2ms. Localhost numbers; re-run against the live URL after deployment.
+- `BASE_URL=http://localhost:3100 CLIENTS=50 node scripts/loadtest.mjs` — **50/50 clients received the next ball**; latency receipt−createdAt min 16ms, p50 17ms, p95 18ms, max 18ms; receipt spread across clients 2ms. Localhost numbers. Live re-run 22 Dec 2026 against the Render URL: **50/50 clients connected, 0 errors, all 50 received the same live ball, receipt spread across clients 38ms** (absolute latency not quoted: server/client clock skew).
 
 ## API examples
 
