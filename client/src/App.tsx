@@ -427,7 +427,7 @@ export default function App() {
                 innings: sb.innings,
                 target: sb.target,
                 lastSeq: Math.max(prev.lastSeq, ball.seq),
-                scoreboard: sb,
+                scoreboard: { ...prev.scoreboard, ...sb },
               }
             : prev,
         );
@@ -932,7 +932,7 @@ export default function App() {
                       <div className="feed-body">
                         <p className="feed-meta">
                           <strong>
-                            {b.over}.{b.ballInOver}
+                            Over {b.over} · ball {b.ballInOver}
                           </strong>{' '}
                           {b.bowler} to {b.batter} · {ballSummary(b)}
                           {b.createdAt && <span className="muted"> · {timeLabel(b.createdAt)}</span>}
