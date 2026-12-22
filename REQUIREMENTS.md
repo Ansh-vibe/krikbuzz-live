@@ -32,8 +32,8 @@ Deadline: Sun 27 Dec 2026, 11:59 PM IST. Live link must stay up until 31 Jan.
 - [ ] Bonus: Push notifications for wickets
 
 ## Submission
-- [ ] Public GitHub repo, commits across build days, no secrets
-- [ ] Live URL works incognito, stays up until 31 Jan
+- [x] Public GitHub repo (github.com/Ansh-vibe/krikbuzz-live, created 22 Dec 2026), secret scan clean; commits continue across build days
+- [x] Live URL https://krikbuzz-live-dvl6.onrender.com verified public; 10-min keep-alive ping until 31 Jan 2027
 - [x] README.md (setup, .env.example, test logins, feature status, AI usage log)
 - [x] ARCHITECTURE.md (diagram, data model, trade-offs)
-- [ ] 3-line description (<=600 chars)
+- [x] 3-line description drafted (507 chars, in submission pack)
