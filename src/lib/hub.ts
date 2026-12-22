@@ -95,6 +95,12 @@ class Hub {
         }
         if (balls.length < 500) break;
       }
+      if (cursor === since) {
+        // Clamp a future `since` to the real max seq, else publish would
+        // skip every future ball for this client forever.
+        const max = await prisma.ball.aggregate({ where: { matchId }, _max: { seq: true } });
+        client.lastSentSeq = Math.min(since, max._max.seq ?? 0);
+      }
       this.clients.add(client);
       // Snapshot AFTER replayed balls so the client can render the scoreboard.
       const snapshot = await snapshotFn();
