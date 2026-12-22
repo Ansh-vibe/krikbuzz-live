@@ -26,7 +26,7 @@ async function gemini(prompt: string): Promise<string | null> {
         }),
       },
     );
-    if (!res.ok) return null;
+    if (!res.ok) { console.error('[llm] gemini HTTP', res.status); return null; }
     const data: any = await res.json();
     const text = data?.candidates?.[0]?.content?.parts?.[0]?.text;
     return typeof text === 'string' && text.trim() ? text.trim() : null;
@@ -48,7 +48,7 @@ async function groq(prompt: string): Promise<string | null> {
         temperature: 0.7,
       }),
     });
-    if (!res.ok) return null;
+    if (!res.ok) { console.error('[llm] groq HTTP', res.status); return null; }
     const data: any = await res.json();
     const text = data?.choices?.[0]?.message?.content;
     return typeof text === 'string' && text.trim() ? text.trim() : null;
