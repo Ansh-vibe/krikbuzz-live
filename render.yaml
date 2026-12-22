@@ -1,0 +1,44 @@
+# Render Blueprint for Krikbuzz Live.
+# Docs: https://render.com/docs/blueprint-spec
+# Note: free-tier web services sleep after ~15 min idle (simulator pauses,
+# first request after wake is slow). See README "Deployment" caveat.
+services:
+  - type: web
+    name: krikbuzz-live
+    runtime: node
+    plan: free
+    buildCommand: npm ci && npm run build
+    startCommand: npx prisma migrate deploy && npm start
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      # External Postgres (Neon free tier — Render free DB expires in 30 days,
+      # before the 31 Jan retention date). Set in dashboard, never commit.
+      - key: DATABASE_URL
+        sync: false
+      - key: JWT_SECRET
+        generateValue: true
+      - key: SIMULATOR_ENABLED
+        value: "true"
+      - key: SIMULATOR_INTERVAL_MS
+        value: "2500"
+      # Demo logins auto-seeded idempotently on boot (ensureSeed).
+      # Change these for any non-demo deployment.
+      - key: ADMIN_EMAIL
+        value: admin@krikbuzz.live
+      - key: ADMIN_PASSWORD
+        value: Admin@12345
+      - key: FAN_EMAIL
+        value: fan@krikbuzz.live
+      - key: FAN_PASSWORD
+        value: Fan@12345
+      # Optional LLM keys — app runs without them (template fallback).
+      # Set values in the Render dashboard; do not commit real keys.
+      - key: GEMINI_API_KEY
+        sync: false
+      - key: GROQ_API_KEY
+        sync: false
+      - key: CORS_ORIGINS
+        sync: false
+
