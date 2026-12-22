@@ -1,0 +1,10 @@
+node_modules/
+dist/
+dist-client/
+.env
+.env.*
+!.env.example
+.localdb/
+coverage/
+*.log
+.DS_Store
