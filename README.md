@@ -195,17 +195,17 @@ connect();
 
 ## Deployment
 
-### Render (blueprint)
+### Render + Neon (actual production deployment)
 
-`render.yaml` in the repo root defines a Node web service plus a managed PostgreSQL database:
+Production runs as one Render free web service (Singapore) serving the API, WebSocket hub and built React client same-origin, backed by a Neon free PostgreSQL database (chosen because Render free Postgres expires before the 31 Jan retention date):
 
-1. Push the repo to GitHub.
-2. In Render: **New → Blueprint**, select the repo. Render reads `render.yaml`, provisions Postgres, wires `DATABASE_URL`, generates `JWT_SECRET`, and sets `SIMULATOR_INTERVAL_MS=2500`.
-3. Optionally add `GEMINI_API_KEY` / `GROQ_API_KEY` in the service's Environment tab (the app runs without them).
-4. Build runs `npm ci && npm run build`; start runs `npx prisma migrate deploy && npm start`; health check is `/api/health`.
-5. Seed once (Render Shell): `npm run db:seed`.
+1. Create a Neon Postgres project; copy its direct connection string.
+2. In Render: **New → Web Service**, select this repo, branch `main`, Free instance.
+3. Build command: `npm install --include=dev && npm run build` (dev deps are needed for `tsc`/Vite; `NODE_ENV=production` would otherwise skip them). Start command: `npx prisma migrate deploy && npm start`. Health check path: `/api/health`.
+4. Environment: `DATABASE_URL` (Neon direct string, `sslmode=require`), `JWT_SECRET`, `NODE_ENV=production`, `SIMULATOR_ENABLED=true`, `SIMULATOR_INTERVAL_MS=2500`, `ADMIN_EMAIL`/`ADMIN_PASSWORD`, `FAN_EMAIL`/`FAN_PASSWORD`, `GROQ_API_KEY`. The server auto-seeds the demo match and demo logins on boot — no shell seed step.
+5. `render.yaml` in the repo root mirrors these settings for blueprint deploys.
 
-**Free-tier caveat:** Render free web services sleep after ~15 minutes without traffic and take ~30–60s to wake on the next request; the simulator also pauses while asleep (balls resume on wake, `seq` continues). Free Postgres instances also have expiry/retention limits. For a link that must stay responsive until 31 Jan, use a paid instance or accept cold-start delay — do not rely on keep-alive pings as a substitute for understanding this.
+**Free-tier caveat:** Render free web services sleep after ~15 minutes without inbound traffic (simulator pauses; `seq` continues on wake). A keep-alive ping to `/api/health` every 10 minutes keeps the demo live until 31 Jan 2027 within the free instance-hours budget.
 
 ### Docker
 
