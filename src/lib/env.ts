@@ -12,7 +12,7 @@ const schema = z.object({
   GEMINI_API_KEY: z.string().optional().default(''),
   GEMINI_MODEL: z.string().default('gemini-2.5-flash-lite'),
   GROQ_API_KEY: z.string().optional().default(''),
-  GROQ_MODEL: z.string().default('llama-3.1-8b-instant'),
+  GROQ_MODEL: z.string().default('openai/gpt-oss-20b'),
   SIMULATOR_ENABLED: z.string().default('true'),
   SIMULATOR_INTERVAL_MS: z.coerce.number().int().min(200).default(2500),
   CORS_ORIGINS: z.string().optional().default(''),
