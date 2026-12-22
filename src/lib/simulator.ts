@@ -1,7 +1,7 @@
 import { prisma } from './prisma.js';
 import { hub, serializeBall } from './hub.js';
 import { enqueueCommentary } from './commentary.js';
-import { computeInnings, crossedRuns, pointsFor, type BallLike } from './score.js';
+import { computeInnings, crossedRuns, pointsFor, ballLabel, type BallLike } from './score.js';
 import { battingOrder, battingTeam, bowlingTeam, bowlerForOver, HOME_TEAM, AWAY_TEAM } from './teams.js';
 import { env, simulatorEnabled } from './env.js';
 
@@ -207,6 +207,11 @@ async function generateOnce(matchId: string, rng: () => number): Promise<any> {
         ? Math.round((Math.max(0, match.target - score.runs) / ((120 - score.legalBalls) / 6)) * 100) / 100
         : null,
     currentOver: over,
+    striker: nextState.striker,
+    nonStriker: nextState.nonStriker,
+    thisOver: inningsBalls
+      .filter((b: any) => b.over === over)
+      .map((b: any) => ({ seq: b.seq, label: ballLabel(b as BallLike), totalRuns: b.totalRuns, isWicket: b.isWicket })),
     predictionTarget: nextState.predictionTarget,
     nextCycle: nextMatch.cycle,
     nextInnings: nextMatch.innings,
