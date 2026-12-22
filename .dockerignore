@@ -1,0 +1,14 @@
+node_modules
+dist
+dist-client
+.git
+.github
+.env
+.env.*
+!.env.example
+*.log
+coverage
+REQUIREMENTS.md
+README.md
+ARCHITECTURE.md
+INTERVIEW_PREP.md
