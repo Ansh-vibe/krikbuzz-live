@@ -1,0 +1,93 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id           String       @id @default(cuid())
+  name         String
+  email        String       @unique
+  passwordHash String
+  role         String       @default("fan") // fan | admin (enforced in app + DB check via validation)
+  createdAt    DateTime     @default(now())
+  predictions  Prediction[]
+  chatMessages ChatMessage[]
+}
+
+model Match {
+  id        String   @id
+  name      String
+  homeTeam  String
+  awayTeam  String
+  status    String   @default("live") // live
+  innings   Int      @default(1)
+  cycle     Int      @default(1)
+  target    Int?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  balls     Ball[]
+  predictions Prediction[]
+  chatMessages ChatMessage[]
+}
+
+model Ball {
+  id               String   @id @default(cuid())
+  matchId          String
+  match            Match    @relation(fields: [matchId], references: [id])
+  seq              Int
+  cycle            Int
+  innings          Int
+  over             Int // 1-based
+  ballInOver       Int // legal-ball count within over AFTER this delivery (extras do not advance)
+  isLegal          Boolean
+  batter           String
+  bowler           String
+  batterRuns       Int      @default(0)
+  extraRuns        Int      @default(0)
+  extraType        String? // wide | noball | bye | legbye
+  totalRuns        Int      @default(0)
+  isWicket         Boolean  @default(false)
+  wicketType       String?
+  commentary       String?
+  commentarySource String? // llm | fallback
+  createdAt        DateTime @default(now())
+
+  @@unique([matchId, seq])
+  @@index([matchId, cycle, innings, over])
+  @@index([matchId, seq])
+}
+
+model Prediction {
+  id            String   @id @default(cuid())
+  userId        String
+  user          User     @relation(fields: [userId], references: [id])
+  matchId       String
+  match         Match    @relation(fields: [matchId], references: [id])
+  cycle         Int
+  innings       Int
+  over          Int // 1-based
+  bucket        String // 0-5 | 6-10 | 11+
+  awardedPoints Int?
+  status        String   @default("pending") // pending | settled | void
+  createdAt     DateTime @default(now())
+
+  @@unique([userId, matchId, cycle, innings, over])
+  @@index([matchId, cycle, innings, over, status])
+}
+
+model ChatMessage {
+  id        String   @id @default(cuid())
+  matchId   String
+  match     Match    @relation(fields: [matchId], references: [id])
+  userId    String
+  user      User     @relation(fields: [userId], references: [id])
+  text      String
+  status    String   @default("accepted")
+  createdAt DateTime @default(now())
+
+  @@index([matchId, createdAt])
+}
