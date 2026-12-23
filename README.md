@@ -3,7 +3,7 @@
 Live cricket match centre: ball-by-ball WebSocket feed with reconnect replay, per-over predictions with a leaderboard, moderated realtime chat, AI commentary on every ball, and a grounded "Ask the Match" Q&A — in one Node service.
 
 - **Live:** https://krikbuzz-live-dvl6.onrender.com
-- **GitHub:** GITHUB_URL
+- **GitHub:** https://github.com/Ansh-vibe/krikbuzz-live
 - **Demo logins:** `fan@krikbuzz.live` / `Fan@12345` (fan) · `admin@krikbuzz.live` / `Admin@12345` (admin)
 
 > The demo match (id `demo`) is simulated: a new ball is generated roughly every 2.5 seconds, looping through T20 cycles forever. Sequence numbers (`seq`) increase monotonically across cycles and never reset, so reconnect/replay logic is exercised continuously. This is simulated data, not a real match feed.
@@ -57,7 +57,7 @@ docker run -d --name krikbuzz-db -e POSTGRES_PASSWORD=postgres -e POSTGRES_DB=kr
 Or use any hosted Postgres (Render, Neon, Supabase) and paste its connection string as `DATABASE_URL`. Tests need a **separate** test database (they write data) — create e.g. `krikbuzz_test` and point `DATABASE_URL` at it when running tests.
 
 ```bash
-git clone GITHUB_URL
+git clone https://github.com/Ansh-vibe/krikbuzz-live
 cd krikbuzz-live
 npm ci
 cp .env.example .env   # then fill in DATABASE_URL and JWT_SECRET at minimum
