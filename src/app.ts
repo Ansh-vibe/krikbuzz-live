@@ -231,7 +231,7 @@ export function createApp() {
         include: { user: { select: { id: true, name: true } } },
       });
       res.json({
-        messages: messages.reverse().map((m) => ({
+        messages: messages.filter((m) => !lexiconBlocks(m.text)).reverse().map((m) => ({
           id: m.id, text: m.text, createdAt: m.createdAt.toISOString(), user: m.user,
         })),
       });

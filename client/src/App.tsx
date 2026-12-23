@@ -229,7 +229,9 @@ export default function App() {
       entries.forEach((e) => { if (e.isIntersecting) { e.target.classList.add('revealed'); io.unobserve(e.target); } });
     }, { threshold: 0.08 });
     els.forEach((e) => io.observe(e));
-    return () => io.disconnect();
+    const safety = window.setTimeout(() => document.querySelectorAll('.reveal:not(.revealed)').forEach((e) => e.classList.add('revealed')), 900);
+    const retry = window.setInterval(() => document.querySelectorAll('.reveal:not(.revealed)').forEach((e) => io.observe(e)), 600);
+    return () => { io.disconnect(); window.clearTimeout(safety); window.clearInterval(retry); };
   }, [page]);
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState<string | null>(null);

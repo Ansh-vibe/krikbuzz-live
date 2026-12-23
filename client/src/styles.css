@@ -37,7 +37,7 @@ a { color: var(--green); }
 .page-head { margin-bottom: 26px; max-width: 760px; }
 .page-head h1 { font-size: clamp(1.9rem,4.5vw,2.7rem); font-weight: 600; line-height: 1.15; letter-spacing: -.015em; margin: 8px 0 10px; }
 .page-sub { color: var(--muted); line-height: 1.65; font-size: 1.02rem; }
-.reveal { opacity: 0; transform: translateY(18px); transition: opacity .7s var(--ease), transform .7s var(--ease); }
+.reveal { opacity: 0; transform: translateY(18px); transition: opacity .45s var(--ease), transform .45s var(--ease); }
 .reveal.revealed { opacity: 1; transform: none; }
 
 /* header */
@@ -127,7 +127,7 @@ a { color: var(--green); }
 .score-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 14px; }
 .score-teams { font-size: 1.25rem; font-weight: 600; margin-top: 6px; }
 .batting-label { margin-top: 22px; font-weight: 600; color: var(--green-dark); }
-.big-score { font-size: clamp(3.2rem,8vw,4.6rem); font-weight: 700; line-height: 1.05; letter-spacing: -.02em; }
+.big-score { font-size: clamp(3.2rem,8vw,4.6rem); font-weight: 700; line-height: 1.18; padding-top: 6px; letter-spacing: -.02em; }
 .big-score-wkts { color: var(--muted); font-weight: 600; }
 .big-score-overs { font-size: 1.15rem; font-weight: 500; color: var(--muted); margin-left: 12px; }
 .stat-grid { display: grid; grid-template-columns: repeat(auto-fit,minmax(110px,1fr)); gap: 12px; margin: 22px 0; }
