@@ -14,7 +14,7 @@ Ten likely questions with concise, spoken-style answers grounded in this codebas
 
 **3. What's the race condition in that reconnect, and how did you close it?**
 
-"If a ball is generated at the exact moment a client connects, it could fall between the replay query and joining the live subscriber list — missed forever, or delivered twice out of order. I close it with a per-match lock: ball generation holds it while persisting and broadcasting, and subscribing also happens under that lock, so a new client atomically gets its replay snapshot and joins the live set. Plus each connection tracks `lastSentSeq` and skips anything at or below it. The unique `(matchId, seq)` constraint in Postgres is the backstop."
+"If a ball is generated at the exact moment a client connects, it could fall between the replay query and joining the live subscriber list — missed forever, or delivered twice out of order. I close it with a per-match lock: ball generation holds it while persisting and broadcasting, and subscribing also happens under that lock, so a new client atomically gets its replay snapshot and joins the live set. Plus each connection tracks `lastSentSeq` and skips anything at or below it. A client that reconnects with a `since` ahead of the real max seq gets clamped to that max, so publish never skips its future balls forever — a bug the live 50-client test caught. The unique `(matchId, seq)` constraint in Postgres is the backstop."
 
 **4. How do predictions lock, and how do you stop double-scoring?**
 
@@ -43,3 +43,11 @@ Ten likely questions with concise, spoken-style answers grounded in this codebas
 **10. What would you do differently / what's the weakest part?**
 
 "Three honest things. One: the data is simulated — a real provider feed would slot into the same ball-generation point, but I haven't proven that integration. Two: moderation quality — lexicon plus optional LLM is best-effort, and I'd want evaluation data before claiming more. Three: single-instance state — rate limiting and the commentary queue are in-memory, fine here, first thing to move out at scale. If I had another week: Redis pub/sub multi-instance, a real load test at higher client counts with measured numbers, and push notifications for wickets. And I'd keep the rule that nothing in the README claims a number I didn't measure."
+
+**11. Why 13 pages, and how do they stay consistent?**
+
+"One hash-routed React app, thirteen pages, one shared live state fed by the same WebSocket. Scorecard, Teams, Stats and Stories derive everything client-side from the same persisted ball list, so no page can disagree with the scoreboard. Hash routing means the server contract did not change at all. Fixtures and Points are labelled demo content because inventing real-looking data would be dishonest."
+
+**12. Which AI provider actually answers in production?**
+
+"The chain in code is Groq first, then Gemini, then a deterministic template. Groq's free tier rate-limits us with 429s, so Gemini `gemini-3.5-flash-lite` serves most LLM commentary live, and the template covers any gap. Every ball records its `commentarySource`, so I can prove which path produced each line instead of claiming AI everywhere."

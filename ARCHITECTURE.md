@@ -23,8 +23,8 @@ flowchart TB
     end
 
     subgraph AI["LLM providers (optional)"]
-        GEM[Gemini primary]
-        GROQ[Groq fallback]
+        GEM[Gemini fallback]
+        GROQ[Groq primary]
         TPL[Deterministic template fallback]
     end
 
@@ -49,6 +49,11 @@ flowchart TB
 ```
 
 Key property: **persist before broadcast**. A ball is written to Postgres (with its `seq`) before any client hears about it, so the database is always the replay source of truth and a crash never leaves clients ahead of storage.
+
+## Frontend pages and routing
+
+The React client is a hash-routed single-page app (no server route changes needed; Express serves the same `index.html` and the client reads `location.hash`). Thirteen pages share one live state store fed by the WebSocket: Home, Live, Scorecard, Commentary, Predictions, Fan zone, Ask AI, Teams, Stats, Fixtures, Points, Stories, About. Scorecard, Teams, Stats and Stories derive their tables and charts client-side from the same persisted ball list the feed uses, so every page agrees with the scoreboard. Fixtures and Points are clearly labelled simulated or illustrative demo content. The design is a light theme (cream background, white rounded cards, deep green and lime accents) in Poppins, with a sticky blurred header, a live score strip on every page, and a mobile bottom nav.
+
 
 ## Data model
 
@@ -103,7 +108,7 @@ Commentary must never delay the ball. The flow:
 
 1. Ball is persisted and broadcast immediately (score first, words second).
 2. The ball is enqueued on an in-process async queue; a worker generates commentary from the ball record + match context.
-3. Provider chain: **Gemini → Groq → deterministic template**. Each step has a timeout; any failure falls through. The template always succeeds, so every ball eventually gets a line.
+3. Provider chain: **Groq (`openai/gpt-oss-20b`) → Gemini (`gemini-3.5-flash-lite`) → deterministic template**. In production Groq free tier returns HTTP 429 under load, so Gemini serves most LLM lines; the template guarantees a line for every ball regardless. Each step has a timeout; any failure falls through. The template always succeeds, so every ball eventually gets a line.
 4. Commentary is written back to `Ball.commentary` with `commentarySource` (`llm` or `fallback`) and pushed to clients as an update.
 
 Because commentary is generated *from* the persisted ball, it can be stylistically wrong but is anchored to real facts (runs, wicket, batter/bowler). `commentarySource` makes provenance auditable instead of pretending every line is AI-written.

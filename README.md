@@ -12,9 +12,30 @@ Live cricket match centre: ball-by-ball WebSocket feed with reconnect replay, pe
 
 ```
 Krikbuzz Live is a real-time cricket match centre: a simulated T20 feed streams sequenced balls over WebSockets with gap-free reconnect replay, while fans predict each over's runs, chat under AI moderation, and climb a live leaderboard.
-Every ball gets async AI commentary (Gemini → Groq → template fallback), and Ask the Match answers only from computed match facts, refusing what the data cannot support.
+Every ball gets async AI commentary (Groq → Gemini → template fallback), and Ask the Match answers only from computed match facts, refusing what the data cannot support.
 One Node/Express + PostgreSQL service serves the React PWA same-origin; it deploys via Render blueprint or Docker.
 ```
+
+## Pages (light new-gen UI, Poppins)
+
+Hash-routed single-page app, 13 pages, live score strip on every page, mobile bottom nav:
+
+| Page | Route | What it shows |
+|---|---|---|
+| Home | `#/` | Hero, live score card, feature cards, FAQ |
+| Live | `#/live` | Big scoreboard, this-over chips, predictions, chat and Ask previews |
+| Scorecard | `#/scorecard` | Batting and bowling tables, fall of wickets, extras — derived from stored balls |
+| Commentary | `#/commentary` | Full ball feed with AI or match-desk source badges and filters |
+| Predictions | `#/predictions` | Bucket picker, my predictions, full leaderboard, scoring explainer |
+| Fan zone | `#/fanzone` | Moderated realtime chat and house rules |
+| Ask AI | `#/ask` | Grounded Ask the Match with suggestions and voice input |
+| Teams | `#/teams` | Top scorer and wicket taker cards derived live |
+| Stats | `#/stats` | Runs per over chart, phase split, boundary and dot ball percentages, scoring worm |
+| Fixtures | `#/fixtures` | Live match card plus clearly labelled simulated demo schedule |
+| Points | `#/points` | Clearly labelled illustrative points table and NRR explainer |
+| Stories | `#/stories` | Innings summary, wicket and six moments, AI commentary highlights |
+| About | `#/about` | How it works, tech stack, honest limitations, FAQ |
+
 
 ## Features
 
@@ -40,7 +61,7 @@ One Node/Express + PostgreSQL service serves the React PWA same-origin; it deplo
 - **Database:** PostgreSQL via Prisma 6 (migrations in `prisma/migrations/`)
 - **Auth:** JWT (`jsonwebtoken`) + `bcryptjs` password hashing
 - **Client:** React 19 + Vite, built to `dist-client/` and served same-origin by Express (no separate frontend host, no CORS in production)
-- **AI:** Google Gemini (primary) → Groq (fallback) → deterministic template (final fallback). The app works with **no** AI keys: commentary, moderation assist, and Ask phrasing degrade to deterministic behaviour.
+- **AI:** Groq `openai/gpt-oss-20b` (primary) → Google Gemini `gemini-3.5-flash-lite` (fallback) → deterministic template (final fallback). In production Groq free tier rate-limits (HTTP 429), so Gemini serves most LLM commentary; every ball still gets a line via the template if both providers fail. The app works with **no** AI keys: commentary, moderation assist, and Ask phrasing degrade to deterministic behaviour.
 - **Tests:** Vitest + Supertest
 
 ## Local setup
@@ -83,7 +104,8 @@ Open http://localhost:3000, log in with a demo account above, and watch the demo
 | `FAN_EMAIL` | No | `fan@krikbuzz.live` | Seeded fan login |
 | `FAN_PASSWORD` | No | `Fan@12345` | Seeded fan password (change in prod) |
 | `GEMINI_API_KEY` | No | — | Primary LLM (commentary/moderation/ask phrasing) |
-| `GROQ_API_KEY` | No | — | Fallback LLM if Gemini is unavailable |
+| `GROQ_API_KEY` | No | — | Primary LLM (commentary, moderation assist, Ask phrasing) |
+| `GEMINI_API_KEY` | No | — | Fallback LLM if Groq is unavailable or rate-limited |
 | `SIMULATOR_ENABLED` | No | `true` | Run the demo-match ball simulator |
 | `SIMULATOR_INTERVAL_MS` | No | `2500` | Milliseconds between simulated balls |
 | `CORS_ORIGINS` | No | same-origin only | Comma-separated allowed origins for cross-origin API use |

@@ -22,6 +22,8 @@ Deadline: Sun 27 Dec 2026, 11:59 PM IST. Live link must stay up until 31 Jan.
 - [x] M5 Chat realtime, 5/10s rate limit (429), AI moderation (422)
 - [x] M6 AI commentary per ball (async, fallback), grounded Ask the Match
 - [x] M7 Responsive mobile UI, loading/empty/error, a11y basics
+- [x] Light 13-page UI (Poppins, hash routing, live strip, mobile bottom nav), verified live 23 Dec 2026
+- [x] Live 50-client WS test: 50/50 connected, 0 errors, same ball to all, 38ms receipt spread
 - [x] Demo match id `demo`, ball at least every 3s, loops forever
 
 ## Good to have / Bonus
